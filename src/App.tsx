@@ -9,7 +9,11 @@ import { ValidationTray } from './components/ValidationTray';
 import { DEFAULT_POSTGIS_CONFIG } from './constants/layers';
 import { FieldSqlType } from './engine/attributeCalculator';
 import { transformGeometryTo2D } from './engine/crsTransform';
-import { runGeoprocessingPipeline } from './engine/geoprocessor';
+import { exportProcessedLayerToGeoJson } from './engine/geopackageExport';
+import {
+  runGeoprocessingPipeline,
+  verifyAndEnsureCustomFieldsBeforeExport,
+} from './engine/geoprocessor';
 import { validateAllIngestedLayers } from './engine/validation';
 import { inspectFeatureCollection } from './engine/vectorParser';
 import {
@@ -148,6 +152,19 @@ export default function App() {
       [key]: prev[key] === false ? true : false,
     }));
   }, []);
+
+  const handleExportLayerGeoJson = useCallback(
+    (outputLayerId: OutputLayerId) => {
+      const { verifiedLayers } = verifyAndEnsureCustomFieldsBeforeExport(
+        processedLayers,
+        ingested
+      );
+      const target = verifiedLayers.find((l) => l.outputLayerId === outputLayerId);
+      if (!target) return;
+      exportProcessedLayerToGeoJson(target, targetCrs);
+    },
+    [processedLayers, ingested, targetCrs]
+  );
 
   // ============================================================================
   // Attribute Editing Handlers (Row Cell, Add Field, Delete Field, Batch Calc)
@@ -538,6 +555,7 @@ export default function App() {
           onRunGeoprocessing={handleRunGeoprocessing}
           onOpenExport={() => setIsExportOpen(true)}
           onSelectPreviewLayer={(id) => setSelectedPreviewLayer(id)}
+          onExportLayerGeoJson={handleExportLayerGeoJson}
         />
 
         <main className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">

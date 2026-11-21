@@ -3,6 +3,7 @@ import {
   AlertTriangle,
   CheckCircle2,
   Database,
+  Download,
   Eye,
   EyeOff,
   Play,
@@ -38,6 +39,7 @@ interface LayerSidebarProps {
   onRunGeoprocessing: () => void;
   onOpenExport: () => void;
   onSelectPreviewLayer: (layerId: OutputLayerId | LayerId) => void;
+  onExportLayerGeoJson: (outputLayerId: OutputLayerId) => void;
 }
 
 const CATEGORIES: GeometryCategory[] = ['Polyline', 'Polygon', 'Point'];
@@ -58,6 +60,7 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
   onRunGeoprocessing,
   onOpenExport,
   onSelectPreviewLayer,
+  onExportLayerGeoJson,
 }) => {
   const ingestedCount = Object.keys(ingested).length;
   const processedMap = new Map(processedLayers.map((p) => [p.outputLayerId, p]));
@@ -221,6 +224,18 @@ export const LayerSidebar: React.FC<LayerSidebarProps> = ({
                           <span title="Valid geometry & schema" className="text-emerald-400">
                             <CheckCircle2 className="w-3.5 h-3.5" />
                           </span>
+                        )}
+
+                        {processed && (
+                          <button
+                            type="button"
+                            onClick={() => onExportLayerGeoJson(processed.outputLayerId)}
+                            title={`Export ${processed.tableName}.geojson`}
+                            aria-label={`Export ${processed.tableName} as GeoJSON`}
+                            className="p-1 text-slate-400 hover:text-cyan-300 rounded cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                          </button>
                         )}
 
                         {hasData ? (

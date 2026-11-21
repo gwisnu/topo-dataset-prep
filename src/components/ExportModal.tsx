@@ -10,7 +10,11 @@ import {
   ShieldCheck,
   X,
 } from 'lucide-react';
-import { generateGeoPackageBytes, triggerBinaryDownload } from '../engine/geopackageExport';
+import {
+  exportProcessedLayerToGeoJson,
+  generateGeoPackageBytes,
+  triggerBinaryDownload,
+} from '../engine/geopackageExport';
 import { verifyAndEnsureCustomFieldsBeforeExport } from '../engine/geoprocessor';
 import { generateOgr2OgrScript, triggerTextScriptDownload } from '../engine/ogr2ogrScript';
 import {
@@ -136,11 +140,11 @@ export const ExportModal: React.FC<ExportModalProps> = ({
               <div>
                 <h3 className="text-sm font-semibold text-slate-100 flex items-center gap-2">
                   <Database className="w-4 h-4 text-cyan-400" />
-                  1. Single GeoPackage Bundle (.gpkg)
+                  1. Single GeoPackage Bundle (.gpkg) — Default
                 </h3>
                 <p className="text-xs text-slate-400 mt-0.5">
                   Target CRS: <span className="font-mono text-slate-200">{targetCrs}</span> ·{' '}
-                  {processedLayers.length} PostGIS-ready dataset tables
+                  {processedLayers.length} PostGIS-ready dataset tables (or export individual layers as GeoJSON below)
                 </p>
               </div>
 
@@ -203,6 +207,9 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                     <th className="py-2 px-3 font-medium">Geometry</th>
                     <th className="py-2 px-3 font-medium text-right">Features</th>
                     <th className="py-2 px-3 font-medium">Attribute Columns</th>
+                    <th className="py-2 px-3 font-medium text-right whitespace-nowrap">
+                      GeoJSON (Optional)
+                    </th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#1E293B]/60 text-xs font-mono tabular-nums">
@@ -226,6 +233,17 @@ export const ExportModal: React.FC<ExportModalProps> = ({
                               </span>
                             </span>
                           ))}
+                        </td>
+                        <td className="py-1.5 px-3 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() => exportProcessedLayerToGeoJson(layer, targetCrs)}
+                            title={`Download ${layer.tableName}.geojson`}
+                            className="px-2 py-1 text-[11px] font-mono bg-[#07090E] border border-[#1E293B] text-slate-300 hover:text-cyan-300 hover:border-cyan-500/50 rounded inline-flex items-center gap-1 cursor-pointer"
+                          >
+                            <Download className="w-3 h-3" />
+                            .geojson
+                          </button>
                         </td>
                       </tr>
                     );

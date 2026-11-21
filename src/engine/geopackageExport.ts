@@ -278,6 +278,44 @@ export async function generateGeoPackageBytes(
   }
 }
 
+export function buildLayerGeoJsonString(
+  layer: ProcessedLayerResult,
+  targetCrs: TargetCrs
+): string {
+  const payload: Record<string, unknown> = {
+    type: 'FeatureCollection',
+    name: layer.tableName,
+  };
+
+  if (targetCrs === 'EPSG:32750') {
+    payload.crs = {
+      type: 'name',
+      properties: {
+        name: 'urn:ogc:def:crs:EPSG::32750',
+      },
+    };
+  }
+
+  payload.features = layer.exportGeoJson.features;
+  return JSON.stringify(payload, null, 2);
+}
+
+export function exportProcessedLayerToGeoJson(
+  layer: ProcessedLayerResult,
+  targetCrs: TargetCrs
+): void {
+  const content = buildLayerGeoJsonString(layer, targetCrs);
+  const blob = new Blob([content], { type: 'application/geo+json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `${layer.tableName}.geojson`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
 export function triggerBinaryDownload(bytes: Uint8Array, filename: string, mimeType: string) {
   const copy = new Uint8Array(bytes.byteLength);
   copy.set(bytes);
