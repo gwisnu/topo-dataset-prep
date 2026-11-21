@@ -1,0 +1,6 @@
+{
+  "name": "Topographic Basemap Preparation",
+  "description": "Spatial data transformation and validation workbench for preparing mining topographic vector layers into PostGIS via GeoPackage and OGR2OGR scripts.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
