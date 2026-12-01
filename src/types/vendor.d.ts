@@ -3,6 +3,11 @@ declare module '*.wasm?url' {
   export default url;
 }
 
+declare module 'virtual:sqljs-wasm-base64' {
+  const base64: string;
+  export default base64;
+}
+
 declare module 'dxf-parser' {
   export interface DxfVertex {
     x: number;
@@ -77,5 +82,6 @@ declare module 'sql.js' {
 
   export default function initSqlJs(config?: {
     locateFile?: (file: string, prefix?: string) => string;
+    wasmBinary?: Uint8Array | ArrayBuffer;
   }): Promise<SqlJsStatic>;
 }

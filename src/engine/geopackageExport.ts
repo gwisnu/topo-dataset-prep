@@ -1,5 +1,4 @@
 import initSqlJs from 'sql.js';
-import sqlWasmUrl from 'sql.js/dist/sql-wasm-browser.wasm?url';
 import { ProcessedLayerResult, TargetCrs } from '../types/spatial';
 
 const WKT_4326 =
@@ -10,10 +9,36 @@ const WKT_32750 =
 
 let sqlModulePromise: ReturnType<typeof initSqlJs> | null = null;
 
+function decodeBase64ToBytes(base64: string): Uint8Array {
+  const binary = atob(base64);
+  const bytes = new Uint8Array(binary.length);
+  for (let i = 0; i < binary.length; i++) {
+    bytes[i] = binary.charCodeAt(i);
+  }
+  return bytes;
+}
+
 function getSqlJs() {
   if (!sqlModulePromise) {
-    sqlModulePromise = initSqlJs({
-      locateFile: () => sqlWasmUrl,
+    sqlModulePromise = (async () => {
+      const { default: wasmBase64 } = await import('virtual:sqljs-wasm-base64');
+      const wasmBinary = decodeBase64ToBytes(wasmBase64);
+
+      // Verify standard WebAssembly magic header (\0asm)
+      if (
+        wasmBinary.length < 4 ||
+        wasmBinary[0] !== 0x00 ||
+        wasmBinary[1] !== 0x61 ||
+        wasmBinary[2] !== 0x73 ||
+        wasmBinary[3] !== 0x6d
+      ) {
+        throw new Error('SQLite WebAssembly binary failed magic header validation.');
+      }
+
+      return initSqlJs({ wasmBinary });
+    })().catch((err) => {
+      sqlModulePromise = null;
+      throw err;
     });
   }
   return sqlModulePromise;

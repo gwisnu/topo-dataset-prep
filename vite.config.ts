@@ -27,6 +27,28 @@ export default defineConfig(() => {
           }
         },
       },
+      // Serves sql.js WebAssembly binary as a lazy JS base64 module so GeoPackage
+      // export never breaks on proxy/SPA HTML fallbacks or missing application/wasm MIME headers.
+      {
+        name: 'inline-sqljs-wasm',
+        resolveId(id: string): string | null {
+          if (id === 'virtual:sqljs-wasm-base64') {
+            return '\0virtual:sqljs-wasm-base64';
+          }
+          return null;
+        },
+        load(id: string): string | null {
+          if (id === '\0virtual:sqljs-wasm-base64') {
+            const wasmPath = path.resolve(
+              __dirname,
+              'node_modules/sql.js/dist/sql-wasm-browser.wasm'
+            );
+            const b64 = fs.readFileSync(wasmPath).toString('base64');
+            return `export default "${b64}";`;
+          }
+          return null;
+        },
+      },
     ],
     resolve: {
       alias: {
